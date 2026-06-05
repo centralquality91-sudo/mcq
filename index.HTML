@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Technical Assessment Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #f8fafc;
+            border-bottom: 2px solid #38bdf8;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .btn-primary { background: #38bdf8; color: #0f172a; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4); }
+        .btn-primary:hover { background: #0ea5e9; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(56, 189, 248, 0.6); }
+        .btn-success { background: #10b981; color: #fff; padding: 15px; width: 100%; font-size: 1.2em; margin-top: 30px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
+        .btn-success:hover { background: #059669; transform: translateY(-2px); }
+        .btn-danger { background: #ef4444; color: white; padding: 8px 16px; font-size: 0.9em;}
+        .btn-danger:hover { background: #dc2626; }
+        .btn-edit { background: #f59e0b; color: #0f172a; padding: 8px 16px; font-size: 0.9em;}
+        .btn-edit:hover { background: #d97706; }
+        .btn-excel { background: #217346; color: white; margin-bottom: 10px; width: 100%;}
+        .btn-excel:hover { background: #1e6b3e; }
+        .btn-view { background: #6366f1; color: white; margin-bottom: 10px; width: 100%;}
+        .btn-view:hover { background: #4f46e5; }
+
+        /* Form Styles */
+        .admin-form, .candidate-form {
+            background: #0f172a;
+            padding: 25px;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: #94a3b8; }
+        .form-group input {
+            width: 100%; padding: 12px; background: #1e293b; color: #f8fafc;
+            border: 1px solid #475569; border-radius: 6px; box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        .form-group input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.3); }
+        
+        .question-list-item {
+            background: #0f172a; padding: 20px; margin-bottom: 15px; border-left: 5px solid #38bdf8; 
+            border-radius: 6px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .question-list-item div { flex-grow: 1; margin-right: 15px; }
+        .ans-text { color: #10b981; font-weight: 600; margin-top: 5px; display: inline-block;}
+        
+        /* Exam Styles */
+        .question-block {
+            margin-bottom: 30px; padding: 25px; background: #0f172a; 
+            border-left: 5px solid #38bdf8; border-radius: 8px;
+        }
+        .question-text { font-weight: 600; margin-bottom: 15px; font-size: 1.2em; color: #f8fafc; }
+        .options label {
+            display: block; margin-bottom: 12px; cursor: pointer; padding: 12px 15px; 
+            background: #1e293b; border: 1px solid #334155; border-radius: 6px; transition: all 0.2s ease;
+        }
+        .options label:hover { background: #334155; border-color: #38bdf8; }
+        .options input[type="radio"] { accent-color: #38bdf8; transform: scale(1.2); margin-right: 10px; }
+        
+        #registration-screen, #exam-screen, #result-screen { display: none; }
+        .score { font-size: 4em; color: #10b981; font-weight: 700; margin: 30px 0; text-align: center; text-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        .warning { 
+            background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 15px;
+            border-radius: 6px; border: 1px solid #ef4444; font-weight: 600; 
+            margin-bottom: 25px; text-align: center; 
+        }
+        .result-actions { display: flex; flex-direction: column; gap: 15px; align-items: center; margin-top: 20px; }
+
+        /* Data Table Styles (In-browser Excel View) */
+        .table-container {
+            display: none;
+            overflow-x: auto;
+            margin-top: 20px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #333;
+            font-size: 0.9em;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #ADD8E6; /* Light Blue Excel-style header */
+            font-weight: bold;
+            color: #000;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="admin-screen">
+    <div class="header-actions">
+        <h2 style="border:none; margin:0; padding:0;">Interviewer Dashboard</h2>
+        <button class="btn-primary" style="width: auto; margin-top: 0; background: #10b981; color: white;" onclick="showRegistration()">Start Exam Mode</button>
+    </div>
+
+    <div class="admin-form" style="border-color: #6366f1;">
+        <h3 style="border-bottom-color: #6366f1;">Candidate Results</h3>
+        <button class="btn-view" onclick="toggleResultsTable()">👁️ View Results Data On-Screen</button>
+        <button class="btn-excel" onclick="exportToExcel()">📥 Download Results (Excel Format)</button>
+        <p style="text-align: center; font-size: 0.9em; color: #94a3b8;" id="result-count"></p>
+        
+        <div class="table-container" id="in-browser-table">
+            <table id="results-display-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>College Name</th>
+                        <th>Branch</th>
+                        <th>Phone No</th>
+                        <th>Score</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date Taken</th>
+                    </tr>
+                </thead>
+                <tbody id="results-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-form">
+        <h3 id="form-title">Add New Question</h3>
+        <input type="hidden" id="edit-id">
+        <div class="form-group"><label>Question Text</label><input type="text" id="q-text" placeholder="Enter the question here..."></div>
+        <div class="form-group"><label>Option A</label><input type="text" id="q-opt1" placeholder="First option"></div>
+        <div class="form-group"><label>Option B</label><input type="text" id="q-opt2" placeholder="Second option"></div>
+        <div class="form-group"><label>Option C</label><input type="text" id="q-opt3" placeholder="Third option"></div>
+        <div class="form-group"><label>Option D</label><input type="text" id="q-opt4" placeholder="Fourth option"></div>
+        <div class="form-group"><label>Correct Answer (Exact Match)</label><input type="text" id="q-correct" placeholder="Paste the correct option here"></div>
+        <button class="btn-primary" onclick="saveQuestion()">Save Question</button>
+        <button class="btn-danger" style="display:none;" id="cancel-edit-btn" onclick="cancelEdit()">Cancel Edit</button>
+    </div>
+
+    <h3>Current Question Bank</h3>
+    <div id="admin-questions-list"></div>
+</div>
+
+<div class="container" id="registration-screen">
+    <h1>Candidate Details</h1>
+    <div class="candidate-form">
+        <div class="form-group"><label>Full Name</label><input type="text" id="cand-name" placeholder="Enter your name"></div>
+        <div class="form-group"><label>College Name</label><input type="text" id="cand-college" placeholder="Enter your college"></div>
+        <div class="form-group"><label>Branch / Department</label><input type="text" id="cand-branch" placeholder="e.g., Computer Engineering"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="cand-phone" placeholder="Enter your mobile number"></div>
+        <button class="btn-primary" style="width: 100%;" onclick="startExam()">Begin Assessment</button>
+    </div>
+</div>
+
+<div class="container" id="exam-screen">
+    <h1>Technical Assessment</h1>
+    <div class="warning">⚠️ Do not switch tabs or click the back button. Doing so will automatically submit your exam.</div>
+    <form id="exam-form">
+        <div id="questions-container"></div>
+        <button type="button" class="btn-success" onclick="submitExam('Completed by Candidate')">Submit Exam</button>
+    </form>
+</div>
+
+<div class="container" id="result-screen">
+    <h1>Assessment Complete</h1>
+    <p id="submission-reason" style="text-align: center; color: #94a3b8; font-size: 1.2em;"></p>
+    <div class="score" id="final-score"></div>
+    <div class="result-actions">
+        <button class="btn-primary" onclick="location.reload()">Return to Admin Dashboard</button>
+    </div>
+</div>
+
+<script>
+    // --- State Management ---
+    let examData = JSON.parse(localStorage.getItem('interviewQuestions')) || [
+        { id: 1, question: "Which algorithm is highly effective for Spam Mail Detection?", options: ["K-Means", "Multinomial Naive Bayes", "Linear Regression", "Apriori"], correctAnswer: "Multinomial Naive Bayes" },
+        { id: 2, question: "In C programming, which concept stores contiguous data items?", options: ["Structures", "Pointers", "Arrays", "Functions"], correctAnswer: "Arrays" }
+    ];
+    let candidateResults = JSON.parse(localStorage.getItem('interviewResults')) || [];
+    
+    let examActive = false;
+    let examSubmitted = false;
+    let currentCandidate = {};
+
+    // --- ADMIN DASHBOARD ---
+    function renderAdminList() {
+        const list = document.getElementById('admin-questions-list');
+        list.innerHTML = '';
+        examData.forEach((q, index) => {
+            list.innerHTML += `
+                <div class="question-list-item">
+                    <div><strong>Q${index + 1}:</strong> ${q.question}<br><span class="ans-text">Ans: ${q.correctAnswer}</span></div>
+                    <div>
+                        <button class="btn-edit" onclick="editQuestion(${q.id})">Edit</button>
+                        <button class="btn-danger" onclick="deleteQuestion(${q.id})">Delete</button>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('result-count').innerText = `Total Records Saved: ${candidateResults.length}`;
+        renderOnScreenTable();
+    }
+
+    function saveQuestion() {
+        const idInput = document.getElementById('edit-id').value;
+        const qText = document.getElementById('q-text').value;
+        const opts = [document.getElementById('q-opt1').value, document.getElementById('q-opt2').value, document.getElementById('q-opt3').value, document.getElementById('q-opt4').value];
+        const correct = document.getElementById('q-correct').value;
+
+        if (!qText || opts.includes("") || !correct) return alert("Please fill out all fields.");
+        if (!opts.includes(correct)) return alert("The correct answer must exactly match one of the options.");
+
+        if (idInput) {
+            const index = examData.findIndex(q => q.id == idInput);
+            examData[index] = { id: parseInt(idInput), question: qText, options: opts, correctAnswer: correct };
+        } else {
+            examData.push({ id: Date.now(), question: qText, options: opts, correctAnswer: correct });
+        }
+        localStorage.setItem('interviewQuestions', JSON.stringify(examData));
+        cancelEdit(); renderAdminList();
+    }
+
+    function editQuestion(id) {
+        const q = examData.find(q => q.id === id);
+        document.getElementById('edit-id').value = q.id;
+        document.getElementById('q-text').value = q.question;
+        ['opt1','opt2','opt3','opt4'].forEach((opt, i) => document.getElementById(`q-${opt}`).value = q.options[i]);
+        document.getElementById('q-correct').value = q.correctAnswer;
+        document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteQuestion(id) {
+        if(confirm("Delete this question?")) {
+            examData = examData.filter(q => q.id !== id);
+            localStorage.setItem('interviewQuestions', JSON.stringify(examData));
+            renderAdminList();
+        }
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = "";
+        ['text','opt1','opt2','opt3','opt4','correct'].forEach(id => document.getElementById(`q-${id}`).value = "");
+        document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+
+    // --- ON SCREEN RESULTS TABLE ---
+    function renderOnScreenTable() {
+        const tableBody = document.getElementById('results-table-body');
+        tableBody.innerHTML = '';
+        
+        if (candidateResults.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No results saved yet.</td></tr>';
+            return;
+        }
+
+        candidateResults.forEach(res => {
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${res.name}</td>
+                    <td>${res.college}</td>
+                    <td>${res.branch}</td>
+                    <td>${res.phone}</td>
+                    <td style="font-weight:bold; color:#10b981;">${res.score}</td>
+                    <td>${res.total}</td>
+                    <td>${res.reason}</td>
+                    <td>${res.date}</td>
+                </tr>
+            `;
+        });
+    }
+
+    function toggleResultsTable() {
+        const tableContainer = document.getElementById('in-browser-table');
+        if (tableContainer.style.display === 'none' || tableContainer.style.display === '') {
+            tableContainer.style.display = 'block';
+        } else {
+            tableContainer.style.display = 'none';
+        }
+    }
+
+    // --- STYLED EXCEL EXPORT (Manual Download Only) ---
+    function exportToExcel() {
+        if (candidateResults.length === 0) return alert("No results available to download.");
+        
+        const headerStyle = "background-color: #ADD8E6; border: 1px solid #000000; font-weight: bold; text-align: center; padding: 5px;";
+        const cellStyle = "border: 1px solid #000000; padding: 5px; text-align: left;";
+
+        let tableHTML = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="UTF-8"></head>
+            <body>
+                <table style="border-collapse: collapse; font-family: Arial, sans-serif;">
+                    <thead>
+                        <tr>
+                            <th style="${headerStyle}">Name</th>
+                            <th style="${headerStyle}">College Name</th>
+                            <th style="${headerStyle}">Branch</th>
+                            <th style="${headerStyle}">Phone No</th>
+                            <th style="${headerStyle}">Score</th>
+                            <th style="${headerStyle}">Total Questions</th>
+                            <th style="${headerStyle}">Status/Reason</th>
+                            <th style="${headerStyle}">Date Taken</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        candidateResults.forEach(res => {
+            tableHTML += `
+                <tr>
+                    <td style="${cellStyle}">${res.name}</td>
+                    <td style="${cellStyle}">${res.college}</td>
+                    <td style="${cellStyle}">${res.branch}</td>
+                    <td style="${cellStyle}">${res.phone}</td>
+                    <td style="${cellStyle}">${res.score}</td>
+                    <td style="${cellStyle}">${res.total}</td>
+                    <td style="${cellStyle}">${res.reason}</td>
+                    <td style="${cellStyle}">${res.date}</td>
+                </tr>
+            `;
+        });
+
+        tableHTML += `</tbody></table></body></html>`;
+
+        const blob = new Blob([tableHTML], { type: 'application/vnd.ms-excel' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "Assessment_Results.xls");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // --- EXAM FLOW ---
+    function showRegistration() {
+        if(examData.length === 0) return alert("Add at least one question first.");
+        document.getElementById('admin-screen').style.display = 'none';
+        document.getElementById('registration-screen').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startExam() {
+        const name = document.getElementById('cand-name').value;
+        const college = document.getElementById('cand-college').value;
+        const branch = document.getElementById('cand-branch').value;
+        const phone = document.getElementById('cand-phone').value;
+
+        if(!name || !college || !branch || !phone) {
+            return alert("Candidate must fill in all details before starting.");
+        }
+
+        currentCandidate = { name, college, branch, phone };
+
+        document.getElementById('registration-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'block';
+        
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        
+        examData.forEach((q, index) => {
+            container.innerHTML += `
+                <div class="question-block">
+                    <div class="question-text">${index + 1}. ${q.question}</div>
+                    <div class="options">
+                        ${q.options.map(opt => `<label><input type="radio" name="q${q.id}" value="${opt}"> ${opt}</label>`).join('')}
+                    </div>
+                </div>`;
+        });
+
+        examActive = true;
+        history.pushState(null, null, location.href);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitExam(reason = "Auto-Submitted") {
+        if (examSubmitted || !examActive) return;
+        examSubmitted = true;
+        examActive = false;
+
+        let score = 0;
+        const form = document.getElementById('exam-form');
+        const formData = new FormData(form);
+
+        examData.forEach(q => { if (formData.get(`q${q.id}`) === q.correctAnswer) score++; });
+
+        // Save Results to Database
+        const resultRecord = {
+            ...currentCandidate,
+            score: score,
+            total: examData.length,
+            reason: reason,
+            date: new Date().toLocaleString()
+        };
+        candidateResults.push(resultRecord);
+        localStorage.setItem('interviewResults', JSON.stringify(candidateResults));
+
+        // Show UI
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('submission-reason').innerText = `Status: ${reason}`;
+        document.getElementById('final-score').innerText = `${score} / ${examData.length}`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Note: Automatic Excel Download removed from here.
+    }
+
+    // --- ANTI-CHEAT ---
+    window.addEventListener('popstate', function () {
+        if (examActive && !examSubmitted) {
+            history.pushState(null, null, location.href);
+            submitExam("Cheating Detected: Back button pressed");
+        }
+    });
+
+    document.addEventListener("visibilitychange", function() {
+        if (examActive && document.visibilityState === 'hidden' && !examSubmitted) {
+            submitExam("Cheating Detected: Tab switched or window minimized");
+        }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+        if (examActive && !examSubmitted) {
+            e.preventDefault(); e.returnValue = ''; 
+        }
+    });
+
+    renderAdminList();
+</script>
+</body>
+</html>
